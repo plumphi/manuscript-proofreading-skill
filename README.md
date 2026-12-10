@@ -93,18 +93,15 @@ tools/audit_table.py         写表 / 拼表 / 验收的通用脚本
 
 仓库里不含任何真实书稿内容、书名、作者名、出版社名或本机路径。`examples/` 里的每一句、每一条意见都是为演示格式虚构的，与任何真实出版物无关。流程提示词中出现的路径、文件名、块名都是占位符。
 
-## 发布到 GitHub
+## 获取与使用
 
 ```bash
-git init
-git add .
-git commit -m "书稿审校流水线：A/B/C 三条流程的提示词包与表格工具"
-git branch -M main
-git remote add origin https://github.com/<你的账号>/manuscript-proofreading-skill.git
-git push -u origin main
+git clone https://github.com/plumphi/manuscript-proofreading-skill.git
 ```
 
-先在 GitHub 上建一个空仓库（不要勾选初始化 README / .gitignore / License），再把上面的地址替换进 `git remote add`。
+用成品表格工具需要 Python 3 与 openpyxl（`pip install -U openpyxl`），其余只需要一个能读文件、能跑脚本的高能力模型会话。
+
+推送时如果 22 端口被网络挡住，在 `~/.ssh/config` 里给 `github.com` 加上 `HostName ssh.github.com` 与 `Port 443` 就能走 443。
 
 ## 许可
 
