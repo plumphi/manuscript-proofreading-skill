@@ -567,6 +567,35 @@ def _in_range(pos: str, start_id: str, end_id: str) -> bool:
 
 # ---------------------------------------------------------------- 命令行
 
+def _read_jsonl(path: str) -> list[dict]:
+    """读 JSONL 或 JSON 数组；空行跳过。"""
+    if not path:
+        return []
+    with open(path, encoding="utf-8-sig") as fh:
+        text = fh.read().strip()
+    if not text:
+        return []
+    if text[0] == "[":
+        data = json.loads(text)
+        return [d for d in data if isinstance(d, dict)]
+    out = []
+    for line in text.splitlines():
+        line = line.strip().rstrip(",")
+        if line:
+            out.append(json.loads(line))
+    return out
+
+
+def build_from_files(rows_path: str, out: str, doubts_path: str = "",
+                     records_path: str = "", block_name: str = "") -> str:
+    """把审校端给出的 JSONL 记录写成一份格式统一的单元表。"""
+    rows = _read_jsonl(rows_path)
+    if not rows:
+        raise ValueError(f"主表行是空的：{rows_path}")
+    return build_table(rows, out, doubts=_read_jsonl(doubts_path),
+                       records=_read_jsonl(records_path), block_name=block_name)
+
+
 def _demo(out: str) -> str:
     """生成一份内容全虚构的样例表，用来确认环境与红字效果。"""
     rows = [
@@ -614,6 +643,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     m.add_argument("out")
     m.add_argument("inputs", nargs="+")
 
+    b = sub.add_parser("build", help="用 JSONL 记录写出一份单元表")
+    b.add_argument("--rows", required=True, help="主表行 JSONL：[{位置标记, 错误原文, 修正后的原文, 解释说明}, …]")
+    b.add_argument("--out", required=True, help="写出的 xlsx 路径")
+    b.add_argument("--doubts", default="", help="疑点行 JSONL（可选）")
+    b.add_argument("--records", default="", help="审读记录 JSONL（可选）")
+    b.add_argument("--block-name", default="", help="块名，写进文件属性（可选）")
+
     d = sub.add_parser("demo", help="生成虚构样例")
     d.add_argument("out")
 
@@ -638,6 +674,14 @@ def main(argv: Sequence[str] | None = None) -> int:
         for item in log:
             print(f"{item['文件名']}\t块序号 {item['块序号']}\t主表 {item[MAIN + '行数']} 行\t红字 {item['红字单元格数']} 格")
         print("已写出：", args.out)
+        return 0
+    if args.cmd == "build":
+        try:
+            print("已写出：", build_from_files(args.rows, args.out, args.doubts,
+                                              args.records, args.block_name))
+        except ValueError as exc:
+            print(f"没有成表：{exc}")
+            return 2
         return 0
     if args.cmd == "demo":
         print("已写出：", _demo(args.out))
