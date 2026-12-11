@@ -27,7 +27,7 @@
 3. 复制 `references/00_总控.md`，填书稿路径、工作区、分块粒度、可选材料；选一条流程。
 4. 让 agent 按该流程的 `00_…说明` 从 01 跑到 07。
 
-需要：Python 3.10+、`openpyxl` 3.1+（单元格内富文本要用）、能读 PDF/Word 的转换工具、联网（流程B 必需）。审校端需要一个能读本地文件、能跑 Python 的独立会话——子 agent、外部 CLI 或人工粘贴都行，交接协议不绑具体产品。
+需要：Python 3.10+、`openpyxl` 3.1+（单元格内富文本要用）、能读 PDF/Word 的转换工具、联网（流程B 必需）。审校端需要的是一个独立会话：能拿到你给的材料、能给出一张结构完整的表。有子 agent 的运行时直接 spawn，有 CLI 的起独立会话，只有网页对话就人工粘贴——交接协议第一节写了三条路，第十节是人工粘贴的逐步做法，不绑具体产品。
 
 ## 表长什么样
 
@@ -40,6 +40,18 @@
 另附「疑点」表（序号｜位置标记｜原句｜疑点是什么｜已查到的情况｜倾向的改法｜为什么不能直接改）与「审读记录」表（每段一行：块序号｜总块数｜块名｜段序号｜区段｜起始编号｜结束编号｜字数｜初读问题数｜复读新增问题数）。流程B 另有「核验依据」「体例与排序」，流程C 另有「终校结论」。
 
 `examples/审校总表示例.xlsx` 是脱敏样例，结构与红字规则与真实产出完全一致（内容全部虚构）。`examples/块文件示例.md` 是对应的块文件，可以拿它跑一次 `tools/audit_table.py verify`，看验收是怎么判的。
+
+`examples/审校表记录示例/` 是同一份样例的三份原始记录（`主表行.jsonl`、`疑点.jsonl`、`审读记录.jsonl`）。一句话就能把它们变回那张表：
+
+```bash
+python tools/audit_table.py build \
+  --rows examples/审校表记录示例/主表行.jsonl \
+  --doubts examples/审校表记录示例/疑点.jsonl \
+  --records examples/审校表记录示例/审读记录.jsonl \
+  --out 重建.xlsx
+```
+
+这条路是给「只有网页对话、模型给不了 xlsx」的人准备的：让它按列输出 JSONL，落盘后跑这条命令，表头、红字、列宽都一致，验收和拼合不会因为手工调过格式而卡住。
 
 ## 验收口径（人读，最重要的一节）
 
@@ -86,7 +98,9 @@ references/
 examples/
   审校总表示例.xlsx          脱敏样例：主表、疑点、审读记录
   块文件示例.md              与样例表对应的块文件（可用来试 verify）
-tools/audit_table.py         写表 / 拼表 / 验收的通用脚本
+  审校表记录示例/            同一份样例的原始 JSONL，可用 build 重新生成表
+    主表行.jsonl  疑点.jsonl  审读记录.jsonl
+tools/audit_table.py         写表（build）/ 拼表（merge）/ 验收（verify）的通用脚本
 ```
 
 ## 脱敏说明
@@ -99,7 +113,7 @@ tools/audit_table.py         写表 / 拼表 / 验收的通用脚本
 git clone https://github.com/plumphi/manuscript-proofreading-skill.git
 ```
 
-用成品表格工具需要 Python 3 与 openpyxl（`pip install -U openpyxl`），其余只需要一个能读文件、能跑脚本的高能力模型会话。
+主控 agent 这边要 Python 3 与 openpyxl（`pip install -U openpyxl`），还要能读 PDF/Word 的转换工具；审校端只要是一个独立会话就行，能给表、能联网（流程B）即可，网页对话也够用。
 
 推送时如果 22 端口被网络挡住，在 `~/.ssh/config` 里给 `github.com` 加上 `HostName ssh.github.com` 与 `Port 443` 就能走 443。
 
