@@ -110,16 +110,6 @@ tools/audit_table.py         写表（build）/ 拼表（merge）/ 验收（veri
 
 仓库里不含任何真实书稿内容、书名、作者名、出版社名或本机路径。`examples/` 里的每一句、每一条意见都是为演示格式虚构的，与任何真实出版物无关。流程提示词中出现的路径、文件名、块名都是占位符。
 
-## 给会用命令行的
-
-```bash
-git clone https://github.com/plumphi/manuscript-proofreading-skill.git
-```
-
-克隆下来的目录就是技能本体，放进你 agent 的技能目录即可（Claude Code 是 `~/.claude/skills/`，Codex 是 `~/.codex/skills/`，通用 agent 或 dsh 是 `~/.agents/skills/`，或项目里的 `.skills/`）。
-
-要往这个仓库推送才用得上这条：22 端口被挡时，在 `~/.ssh/config` 里给 `github.com` 加上 `HostName ssh.github.com` 与 `Port 443`。
-
 ## 许可
 
 MIT，见 `LICENSE`。改用它做商业审校服务不需要额外授权；如果你的改进让判据更准，欢迎提 PR。
