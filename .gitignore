@@ -1,0 +1,25 @@
+﻿# 运行时产物
+_脚本/
+_进度.json
+_review/
+_旧版/
+_退回/
+_作废/
+_恢复记录/
+*.log
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# 编辑器与系统
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# 审校工作区（不要把手稿推进仓库）
+*_审校工作区/
+流程*产物/
